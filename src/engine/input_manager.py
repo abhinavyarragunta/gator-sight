@@ -44,10 +44,10 @@ BAUD = 115200
 KNOWN_VIDS = {0x10C4, 0x1A86, 0x0403, 0x303A}
 
 PAD_TO_KEY = {
-    "Left": key.LEFT,
-    "Right": key.RIGHT,
-    "Up": key.UP,
-    "Down": key.DOWN,
+    "Left": key.LEFT, # ESP32 Pin 12
+    "Right": key.RIGHT, # ESP32 Pin 
+    "Up": key.UP, # ESP32 Pin 2
+    "Down": key.DOWN, # ESP32 Pin 
 }
 ARROWS = set(PAD_TO_KEY.values())
 TOUCH_FLAG = 1 << 20  # unused high bit in pyglet's modifiers; marks synthetic touch events
