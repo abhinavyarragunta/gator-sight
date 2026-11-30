@@ -9,6 +9,7 @@ import os
 import json
 import datetime
 import tempfile
+import glob
 
 # Root data directory: gator-sight/data/
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -129,12 +130,7 @@ def save_session(session_data):
         "attempt_log": session_data.get("attempt_log", []),
     }
 
-    # 1. Update the master sessions.json list
-    sessions = _load_all()
-    sessions.append(record)
-    _save_all(sessions)
-
-    # 2. Save individual session archive file in data/sessions/
+    # 1. Save individual session archive file in data/sessions/
     archive_file = os.path.join(ARCHIVE_DIR, f"{session_id}.json")
     try:
         with open(archive_file, "w", encoding="utf-8") as f:
@@ -142,8 +138,8 @@ def save_session(session_data):
     except OSError:
         pass
 
-    # 3. Update aggregated summary table
-    _update_summary_table()
+    # 2. Synchronize master sessions.json and recompute summary based on the archive folder
+    _sync_sessions_from_archive()
 
     return record
 
@@ -242,3 +238,38 @@ def _update_summary_table():
         # Non‑critical: ignore write failures to keep session saving robust
         pass
 
+
+# ---------------------------------------------------------------------------
+# Synchronization helper
+# ---------------------------------------------------------------------------
+
+def _sync_sessions_from_archive():
+    """Rebuild ``sessions.json`` from the archive folder and refresh the summary.
+
+    This function reads every ``*.json`` file under ``data/sessions/`` (the archive
+    directory), discards any malformed files, sorts the resulting list by the
+    ``timestamp`` field to preserve chronological order, writes the compiled list
+    back to ``data/sessions.json`` atomically, and finally updates the aggregated
+    ``summary.json``.
+    """
+    import glob
+    _ensure_dirs()
+    # Gather all archive JSON files
+    archive_pattern = os.path.join(ARCHIVE_DIR, "*.json")
+    file_paths = glob.glob(archive_pattern)
+    sessions = []
+    for fp in file_paths:
+        try:
+            with open(fp, "r", encoding="utf-8") as f:
+                data = json.load(f)
+                if isinstance(data, dict):
+                    sessions.append(data)
+        except (json.JSONDecodeError, OSError):
+            # Skip corrupt or unreadable files
+            continue
+    # Sort chronologically using the stored timestamp (ISO format)
+    sessions.sort(key=lambda s: s.get("timestamp", ""))
+    # Persist the rebuilt master list
+    _save_all(sessions)
+    # Refresh the aggregated summary
+    _update_summary_table()
