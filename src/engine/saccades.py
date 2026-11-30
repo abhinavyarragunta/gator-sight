@@ -31,7 +31,7 @@ START_STEP = 3.0        # seconds the patient has to answer on level 1 (friendly
 MIN_STEP = 1.5          # shortest answer window it ever gets
 STEP_DECAY = 0.5        # each level shaves this much off the answer window
 LEAD_IN = 1.0           # answering early starts the next arrow right away, the window is only a time limit
-LEVEL_COLUMNS = {1: (0, 5), 2: (1, 4), 3: (2, 3)}   # outer pair -> inner pair as level goes up
+COLUMN_CYCLE = [(0,5), (1,4), (2,3), (1,4)]   # outer pair -> inner pair as level goes up
 
 
 # ---------- Layout ----------
@@ -190,7 +190,7 @@ def current_level():
     return 1 + total_hits // LEVEL_EVERY_HITS
 
 def columns_for_level(level):
-    return LEVEL_COLUMNS[min(level, max(LEVEL_COLUMNS))]
+    return COLUMN_CYCLE[(level-1) % len(COLUMN_CYCLE)]   # outer pair -> inner pair as level goes up
 
 def step_for_level(level):
     return max(MIN_STEP, START_STEP - STEP_DECAY * (level - 1))

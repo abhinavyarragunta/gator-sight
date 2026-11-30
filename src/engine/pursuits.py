@@ -44,9 +44,9 @@ ARROW_HALF = ARROW_IMAGES[key.UP].height * ARROW_SCALE / 2
 
 # ---------- Difficulty ----------
 LEVEL_EVERY_HITS = 10       # +1 level every 10 hits
-START_SPEED = 260           # pixels / second the arrow falls on level 1
-SPEED_STEP = 55             # each level adds this much speed
-MAX_SPEED = 720
+START_SPEED = 350           # pixels / second the arrow falls on level 1
+SPEED_STEP = 110             # each level adds this much speed
+MAX_SPEED = 1500
 HIT_WINDOW = 56             # arrow centre within this many px of the box centre counts as on time
 SPAWN_Y = 720 + ARROW_HALF  # starts just above the top of the window, then glides in
 FADE_IN_DIST = 320          # arrow is faded far away and becomes solid as it nears the boxes
