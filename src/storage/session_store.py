@@ -72,6 +72,28 @@ def _save_all(sessions):
                 pass
         raise
 
+    """
+    Atomically write the sessions list to data/sessions.json.
+    Uses a temporary file before renaming to ensure data integrity.
+    """
+    _ensure_dirs()
+    # Write to a temp file in the same directory first
+    temp_fd, temp_path = tempfile.mkstemp(dir=DATA_DIR, prefix="sessions_", suffix=".tmp")
+    try:
+        with os.fdopen(temp_fd, "w", encoding="utf-8") as f:
+            json.dump(sessions, f, indent=2)
+            f.flush()
+            os.fsync(f.fileno())
+        # Replace target file atomically
+        os.replace(temp_path, SESSIONS_FILE)
+    except Exception:
+        if os.path.exists(temp_path):
+            try:
+                os.remove(temp_path)
+            except OSError:
+                pass
+        raise
+
 
 def save_session(session_data):
     """
@@ -120,6 +142,9 @@ def save_session(session_data):
     except OSError:
         pass
 
+    # 3. Update aggregated summary table
+    _update_summary_table()
+
     return record
 
 
@@ -155,4 +180,65 @@ def get_session_by_id(session_id):
         if s.get("session_id") == session_id:
             return s
     return None
+
+# ---------------------------------------------------------------------------
+# Summary aggregation
+# ---------------------------------------------------------------------------
+from collections import defaultdict
+
+def _update_summary_table():
+    """Compute and persist aggregated statistics per mode/input_mode.
+
+    The summary is stored as a JSON dict mapping "<mode>|<input_mode>" to a
+    dictionary containing:
+        - "session_type": mode (e.g., "SACCADES" or "PURSUITS")
+        - "input_mode": input mode string
+        - "session_count": number of sessions aggregated
+        - "accuracy_percent_avg": average accuracy percent (float)
+        - "avg_metric_value_ms_avg": average of the avg metric value (float)
+    The file is written to ``data/summary.json``.
+    """
+    sessions = _load_all()
+    aggregates = defaultdict(lambda: {
+        "session_type": None,
+        "input_mode": None,
+        "session_count": 0,
+        "accuracy_percent_sum": 0.0,
+        "avg_metric_value_ms_sum": 0.0,
+    })
+
+    for s in sessions:
+        mode = s.get("mode", "UNKNOWN").upper()
+        input_mode = s.get("input_mode", "UNKNOWN").upper()
+        key = f"{mode}|{input_mode}"
+        agg = aggregates[key]
+        agg["session_type"] = mode
+        agg["input_mode"] = input_mode
+        agg["session_count"] += 1
+        agg["accuracy_percent_sum"] += float(s.get("accuracy_percent", 0))
+        # Some sessions may not have an avg metric value (e.g., missing), guard against None
+        metric = s.get("avg_metric_value_ms")
+        if metric is not None:
+            agg["avg_metric_value_ms_sum"] += float(metric)
+
+    # Build final summary dict
+    summary = {}
+    for key, agg in aggregates.items():
+        count = agg["session_count"]
+        summary[key] = {
+            "session_type": agg["session_type"],
+            "input_mode": agg["input_mode"],
+            "session_count": count,
+            "accuracy_percent_avg": round(agg["accuracy_percent_sum"] / count, 2) if count else 0,
+            "avg_metric_value_ms_avg": round(agg["avg_metric_value_ms_sum"] / count, 2) if count else 0,
+        }
+
+    # Persist summary JSON
+    summary_path = os.path.join(DATA_DIR, "summary.json")
+    try:
+        with open(summary_path, "w", encoding="utf-8") as f:
+            json.dump(summary, f, indent=2)
+    except OSError:
+        # Non‑critical: ignore write failures to keep session saving robust
+        pass
 
