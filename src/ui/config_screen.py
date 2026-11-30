@@ -23,7 +23,7 @@ GOOD = (124, 255, 178, 255)
 BAD = (255, 107, 138, 255)
 WARN = (255, 205, 92, 255)         
 SESSION_SECONDS = 60.0             
-RECENT_COUNT = 20       
+RECENT_COUNT = 10       
 
 # bordered card in same style as the patient stat cards
 def _card(x, y, w, h, batch, group):
@@ -118,12 +118,12 @@ info_titles = [
 ]
 
 doctor_label = pyglet.text.Label('Select a Session: press 1 for Saccades, 2 for Pursuits', font_size=13,
-                                 weight="bold", x=48, y=574, anchor_y='top', color=WHITE)  # CHANGED: now a section heading
+                                 weight="bold", x=48, y=574, anchor_y='top', color=WHITE)  # section heading
 input_label = pyglet.text.Label('', font_size=14, x=INPUT_X + 20, y=INFO_Y + INFO_H - 56, anchor_y='top',
-                                multiline=True, width=INFO_W - 40, color=WHITE)            # CHANGED: lives in the Input card
+                                multiline=True, width=INFO_W - 40, color=WHITE)            # lives in the Input card
 doctor_feedback = pyglet.text.Label('', font_size=14, x=LAST_X + 20, y=INFO_Y + INFO_H - 56,
                                     anchor_y='top', multiline=True, width=INFO_W - 40,
-                                    color=WHITE)                                           # CHANGED: lives in the Last Session card
+                                    color=WHITE)                                           # lives in the Last Session card
 last_placeholder = pyglet.text.Label('No sessions yet. Pick a session above to begin.', font_size=14,
                                      x=LAST_X + 20, y=INFO_Y + INFO_H - 56, anchor_y='top',
                                      multiline=True, width=INFO_W - 40, color=MUTED)
@@ -177,9 +177,9 @@ recent_title = pyglet.text.Label('Recent Attempts (newest on the right)', font_s
 SQUARE, SQUARE_GAP = 56, 12
 attempt_squares = []
 for i in range(RECENT_COUNT):
-    row, col = divmod(i, 10)
-    attempt_squares.append(pyglet.shapes.Rectangle(RECENT_X + 20 + col * (SQUARE + SQUARE_GAP),
-                                                   RECENT_Y + 94 - row * (SQUARE + SQUARE_GAP),
+    # one row, a queue that enters on the right and slides left (see draw_live_doctor)
+    attempt_squares.append(pyglet.shapes.Rectangle(RECENT_X + 20 + i * (SQUARE + SQUARE_GAP),
+                                                   RECENT_Y + 56,
                                                    SQUARE, SQUARE, color=BOX_FILL))
 
 # session details (row 2 right)
@@ -307,9 +307,10 @@ def draw_live_doctor(mode_name, score, streak, total_hits, total_attempts, level
         _set_color(event_value, MUTED)
 
     recent = attempt_log[-RECENT_COUNT:]
+    offset = RECENT_COUNT - len(recent)     # empty slots sit on the left, so a new attempt enters on the right
     for i, square in enumerate(attempt_squares):
-        if i < len(recent):
-            square.color = GOOD[:3] if recent[i] else BAD[:3]
+        if i >= offset:
+            square.color = GOOD[:3] if recent[i - offset] else BAD[:3]
         else:
             square.color = BOX_FILL
 
