@@ -2,6 +2,7 @@ import math
 import pyglet
 from pyglet.window import key
 from src.ui.displays import GameState, doctor_window, patient_window
+from src.ui.fonts import DISPLAY_FONT, UI_FONT
 from src.engine import input_manager
 from src.storage import session_store
 
@@ -9,8 +10,7 @@ from src.storage import session_store
 # Install the keyboard / finger pad filter and serial poller on the patient window (once)
 input_manager.install(patient_window)
 
-# ---------- Aesthetics ---------- NOTEEE 10/28: make sure to add install font on READ.ME
-FONT = "Pixelify Sans"
+# ---------- Aesthetics ----------
 NAVY = (0, 0, 52)
 PURPLE = (118, 10, 122)
 CARD_FILL = (6, 6, 60)
@@ -56,7 +56,7 @@ for i in range(STRIPS):
                                                    color=color, batch=dash_bg_batch))
 
 # header labels used by both dashboard views
-logo_label = pyglet.text.Label('GatorSight', font_name=FONT, font_size=34, x=48, y=674,
+logo_label = pyglet.text.Label('GatorSight', font_name=DISPLAY_FONT, font_size=34, weight="bold", x=48, y=674,
                                anchor_y='top', color=WHITE)
 
 # Saccades/Pursits Cards  + Input device/last session cards
@@ -64,12 +64,12 @@ config_batch = pyglet.graphics.Batch()
 cfg_card_group = pyglet.graphics.Group(order=1)
 cfg_chip_group = pyglet.graphics.Group(order=2)
 
-cfg_subtitle = pyglet.text.Label('Doctor Dashboard', font_size=11, weight="bold", x=50, y=614,
+cfg_subtitle = pyglet.text.Label('Doctor Dashboard', font_name=UI_FONT, font_size=11, weight="bold", x=50, y=614,
                                  anchor_y='top', color=MUTED)
-status_label = pyglet.text.Label('READY', font_name=FONT, font_size=30, x=1232, y=674,
+status_label = pyglet.text.Label('READY', font_name=DISPLAY_FONT, font_size=30, weight="bold", x=1232, y=674,
                                  anchor_x='right', anchor_y='top', color=GOOD)
-cfg_hint = pyglet.text.Label('Choose a session to start the patient screen', font_size=11, weight="bold",
-                             x=1232, y=614, anchor_x='right', anchor_y='top', color=MUTED)
+cfg_hint = pyglet.text.Label('Choose a session to start the patient screen', font_name=UI_FONT, font_size=11,
+                             weight="bold", x=1232, y=614, anchor_x='right', anchor_y='top', color=MUTED)
 
 # Session Cards (top row)
 MODE_W, MODE_H, MODE_Y = 576, 210, 330
@@ -92,16 +92,17 @@ for n, (key_text, title, tagline, desc, footer) in enumerate(MODE_CARDS):
     mode_chips.append(pyglet.shapes.BorderedRectangle(chip_x, chip_y, 56, 56, border=3, color=BOX_FILL,
                                                       border_color=MAGENTA, batch=config_batch,
                                                       group=cfg_chip_group))
-    mode_labels.append(pyglet.text.Label(key_text, font_name=FONT, font_size=28, x=chip_x + 28,
-                                         y=chip_y + 28, anchor_x='center', anchor_y='center', color=WHITE))
-    mode_labels.append(pyglet.text.Label(title, font_name=FONT, font_size=26, x=cx + 104,
-                                         y=MODE_Y + MODE_H - 24, anchor_y='top', color=WHITE))
-    mode_labels.append(pyglet.text.Label(tagline, font_size=11, weight="bold", x=cx + 106,
+    mode_labels.append(pyglet.text.Label(key_text, font_name=DISPLAY_FONT, font_size=28, weight="bold",
+                                         x=chip_x + 28, y=chip_y + 28, anchor_x='center', anchor_y='center',
+                                         color=WHITE))
+    mode_labels.append(pyglet.text.Label(title, font_name=DISPLAY_FONT, font_size=26, weight="bold",
+                                         x=cx + 104, y=MODE_Y + MODE_H - 24, anchor_y='top', color=WHITE))
+    mode_labels.append(pyglet.text.Label(tagline, font_name=UI_FONT, font_size=11, weight="bold", x=cx + 106,
                                          y=MODE_Y + MODE_H - 66, anchor_y='top', color=MUTED))
-    mode_labels.append(pyglet.text.Label(desc, font_size=12, x=cx + 24, y=MODE_Y + MODE_H - 100,
+    mode_labels.append(pyglet.text.Label(desc, font_name=UI_FONT, font_size=12, x=cx + 24, y=MODE_Y + MODE_H - 100,
                                          anchor_y='top', multiline=True, width=MODE_W - 48, color=WHITE))
-    mode_labels.append(pyglet.text.Label(footer, font_size=12, weight="bold", x=cx + 24, y=MODE_Y + 20,
-                                         anchor_y='bottom', color=MAGENTA))
+    mode_labels.append(pyglet.text.Label(footer, font_name=UI_FONT, font_size=12, weight="bold", x=cx + 24,
+                                         y=MODE_Y + 20, anchor_y='bottom', color=MAGENTA))
 
 # input device card + last session card (bottom row)
 INFO_W, INFO_H, INFO_Y = 576, 210, 84
@@ -109,23 +110,23 @@ INPUT_X, LAST_X = 48, 48 + INFO_W + 32
 _card(INPUT_X, INFO_Y, INFO_W, INFO_H, config_batch, cfg_card_group)
 _card(LAST_X, INFO_Y, INFO_W, INFO_H, config_batch, cfg_card_group)
 info_titles = [
-    pyglet.text.Label('Input Device', font_size=11, weight="bold", x=INPUT_X + 20, y=INFO_Y + INFO_H - 16,
-                      anchor_y='top', color=MUTED),
-    pyglet.text.Label('Last Session', font_size=11, weight="bold", x=LAST_X + 20, y=INFO_Y + INFO_H - 16,
-                      anchor_y='top', color=MUTED),
-    pyglet.text.Label('Cycles: Keyboard, Finger Pad, Both', font_size=11, weight="bold", x=INPUT_X + 20,
-                      y=INFO_Y + 20, anchor_y='bottom', color=MUTED),
+    pyglet.text.Label('Input Device', font_name=UI_FONT, font_size=11, weight="bold", x=INPUT_X + 20,
+                      y=INFO_Y + INFO_H - 16, anchor_y='top', color=MUTED),
+    pyglet.text.Label('Last Session', font_name=UI_FONT, font_size=11, weight="bold", x=LAST_X + 20,
+                      y=INFO_Y + INFO_H - 16, anchor_y='top', color=MUTED),
+    pyglet.text.Label('Cycles: Keyboard, Finger Pad, Both', font_name=UI_FONT, font_size=11, weight="bold",
+                      x=INPUT_X + 20, y=INFO_Y + 20, anchor_y='bottom', color=MUTED),
 ]
 
-doctor_label = pyglet.text.Label('Select a Session: press 1 for Saccades, 2 for Pursuits', font_size=13,
-                                 weight="bold", x=48, y=574, anchor_y='top', color=WHITE)  # section heading
-input_label = pyglet.text.Label('', font_size=14, x=INPUT_X + 20, y=INFO_Y + INFO_H - 56, anchor_y='top',
-                                multiline=True, width=INFO_W - 40, color=WHITE)            # lives in the Input card
-doctor_feedback = pyglet.text.Label('', font_size=14, x=LAST_X + 20, y=INFO_Y + INFO_H - 56,
+doctor_label = pyglet.text.Label('Select a Session: press 1 for Saccades, 2 for Pursuits', font_name=UI_FONT,
+                                 font_size=13, weight="bold", x=48, y=574, anchor_y='top', color=WHITE)  # section heading
+input_label = pyglet.text.Label('', font_name=UI_FONT, font_size=14, x=INPUT_X + 20, y=INFO_Y + INFO_H - 56,
+                                anchor_y='top', multiline=True, width=INFO_W - 40, color=WHITE)            # lives in the Input card
+doctor_feedback = pyglet.text.Label('', font_name=UI_FONT, font_size=14, x=LAST_X + 20, y=INFO_Y + INFO_H - 56,
                                     anchor_y='top', multiline=True, width=INFO_W - 40,
                                     color=WHITE)                                           # lives in the Last Session card
-last_placeholder = pyglet.text.Label('No sessions yet. Pick a session above to begin.', font_size=14,
-                                     x=LAST_X + 20, y=INFO_Y + INFO_H - 56, anchor_y='top',
+last_placeholder = pyglet.text.Label('No sessions yet. Pick a session above to begin.', font_name=UI_FONT,
+                                     font_size=14, x=LAST_X + 20, y=INFO_Y + INFO_H - 56, anchor_y='top',
                                      multiline=True, width=INFO_W - 40, color=MUTED)
 
 def load_last_session():
@@ -143,20 +144,20 @@ def load_last_session():
 load_last_session()
 
 # warning bow for when dr tries to start session while fingerpad is calibrating/disconnected
-doctor_alert = pyglet.text.Label('', font_size=15, weight="bold", x=640, y=40, anchor_x='center',
+doctor_alert = pyglet.text.Label('', font_name=UI_FONT, font_size=15, weight="bold", x=640, y=40, anchor_x='center',
                                  anchor_y='center', color=BAD)
 
 live_batch = pyglet.graphics.Batch()
 live_card_group = pyglet.graphics.Group(order=1)
 
-live_subtitle = pyglet.text.Label('Doctor Dashboard - Live Session', font_size=11, weight="bold", x=50, y=614,
-                                  anchor_y='top', color=MUTED)
-live_mode_label = pyglet.text.Label('', font_name=FONT, font_size=26, x=640, y=664, anchor_x='center',
-                                    anchor_y='top', color=MAGENTA)
-live_timer_label = pyglet.text.Label('1:00', font_name=FONT, font_size=32, x=1232, y=674, anchor_x='right',
-                                     anchor_y='top', color=WHITE)
-live_hint = pyglet.text.Label('Patient: press Esc to end the session', font_size=11, weight="bold", x=1232,
-                              y=614, anchor_x='right', anchor_y='top', color=MUTED)
+live_subtitle = pyglet.text.Label('Doctor Dashboard - Live Session', font_name=UI_FONT, font_size=11, weight="bold",
+                                  x=50, y=614, anchor_y='top', color=MUTED)
+live_mode_label = pyglet.text.Label('', font_name=DISPLAY_FONT, font_size=26, weight="bold", x=640, y=664,
+                                    anchor_x='center', anchor_y='top', color=MAGENTA)
+live_timer_label = pyglet.text.Label('1:00', font_name=DISPLAY_FONT, font_size=32, weight="bold", x=1232, y=674,
+                                     anchor_x='right', anchor_y='top', color=WHITE)
+live_hint = pyglet.text.Label('Patient: press Esc to end the session', font_name=UI_FONT, font_size=11, weight="bold",
+                              x=1232, y=614, anchor_x='right', anchor_y='top', color=MUTED)
 
 # Score / Streak / Accuracy / Level (row 1)
 STAT_W, STAT_H, STAT_Y, STAT_GAP = 281, 150, 410, 20
@@ -164,16 +165,17 @@ stat_titles, stat_values = [], []
 for n, title in enumerate(["Score", "Streak", "Accuracy", "Level"]):
     sx = 48 + n * (STAT_W + STAT_GAP)
     _card(sx, STAT_Y, STAT_W, STAT_H, live_batch, live_card_group)
-    stat_titles.append(pyglet.text.Label(title, font_size=11, weight="bold", x=sx + 20, y=STAT_Y + STAT_H - 16,
-                                         anchor_y='top', color=MUTED))
-    stat_values.append(pyglet.text.Label('0', font_name=FONT, font_size=33, x=sx + 20, y=STAT_Y + 34,
-                                         color=WHITE))
+    stat_titles.append(pyglet.text.Label(title, font_name=UI_FONT, font_size=11, weight="bold", x=sx + 20,
+                                         y=STAT_Y + STAT_H - 16, anchor_y='top', color=MUTED))
+    stat_values.append(pyglet.text.Label('0', font_name=UI_FONT, font_size=33, weight="bold", x=sx + 20,
+                                         y=STAT_Y + 34, color=WHITE))
 
 #recent attempts (row 2 left)
 RECENT_X, RECENT_Y, RECENT_W, RECENT_H = 48, 190, 736, 190
 _card(RECENT_X, RECENT_Y, RECENT_W, RECENT_H, live_batch, live_card_group)
-recent_title = pyglet.text.Label('Recent Attempts (newest on the right)', font_size=11, weight="bold",
-                                 x=RECENT_X + 20, y=RECENT_Y + RECENT_H - 14, anchor_y='top', color=MUTED)
+recent_title = pyglet.text.Label('Recent Attempts (newest on the right)', font_name=UI_FONT, font_size=11,
+                                 weight="bold", x=RECENT_X + 20, y=RECENT_Y + RECENT_H - 14, anchor_y='top',
+                                 color=MUTED)
 SQUARE, SQUARE_GAP = 56, 12
 attempt_squares = []
 for i in range(RECENT_COUNT):
@@ -185,38 +187,38 @@ for i in range(RECENT_COUNT):
 # session details (row 2 right)
 DETAIL_X, DETAIL_Y, DETAIL_W, DETAIL_H = 816, 190, 416, 190
 _card(DETAIL_X, DETAIL_Y, DETAIL_W, DETAIL_H, live_batch, live_card_group)
-detail_title = pyglet.text.Label('Session Details', font_size=11, weight="bold", x=DETAIL_X + 20,
+detail_title = pyglet.text.Label('Session Details', font_name=UI_FONT, font_size=11, weight="bold", x=DETAIL_X + 20,
                                  y=DETAIL_Y + DETAIL_H - 16, anchor_y='top', color=MUTED)
-hits_caption = pyglet.text.Label('Hits / Attempts', font_size=12, weight="bold", x=DETAIL_X + 20,
+hits_caption = pyglet.text.Label('Hits / Attempts', font_name=UI_FONT, font_size=12, weight="bold", x=DETAIL_X + 20,
                                  y=DETAIL_Y + 124, color=MUTED)
-hits_value = pyglet.text.Label('0 / 0', font_name=FONT, font_size=18, x=DETAIL_X + DETAIL_W - 20,
+hits_value = pyglet.text.Label('0 / 0', font_name=UI_FONT, font_size=18, weight="bold", x=DETAIL_X + DETAIL_W - 20,
                                y=DETAIL_Y + 122, anchor_x='right', color=WHITE)
-avg_caption = pyglet.text.Label('Avg Reaction', font_size=12, weight="bold", x=DETAIL_X + 20,
+avg_caption = pyglet.text.Label('Avg Reaction', font_name=UI_FONT, font_size=12, weight="bold", x=DETAIL_X + 20,
                                 y=DETAIL_Y + 86, color=MUTED)
-avg_value = pyglet.text.Label('--', font_name=FONT, font_size=18, x=DETAIL_X + DETAIL_W - 20,
+avg_value = pyglet.text.Label('--', font_name=UI_FONT, font_size=18, weight="bold", x=DETAIL_X + DETAIL_W - 20,
                               y=DETAIL_Y + 84, anchor_x='right', color=WHITE)
-event_caption = pyglet.text.Label('Last Event', font_size=12, weight="bold", x=DETAIL_X + 20,
+event_caption = pyglet.text.Label('Last Event', font_name=UI_FONT, font_size=12, weight="bold", x=DETAIL_X + 20,
                                   y=DETAIL_Y + 50, color=MUTED)
-event_value = pyglet.text.Label('', font_size=12, weight="bold", x=DETAIL_X + 20, y=DETAIL_Y + 40,
+event_value = pyglet.text.Label('', font_name=UI_FONT, font_size=12, weight="bold", x=DETAIL_X + 20, y=DETAIL_Y + 40,
                                 anchor_y='top', multiline=True, width=DETAIL_W - 40, color=MUTED)
 
 # time progress bar
 BAR_X, BAR_Y, BAR_W, BAR_H = 48, 100, 1184, 20
-progress_caption = pyglet.text.Label('Session Progress', font_size=11, weight="bold", x=BAR_X, y=BAR_Y + 30,
-                                     color=MUTED)
-progress_time = pyglet.text.Label('', font_size=11, weight="bold", x=BAR_X + BAR_W, y=BAR_Y + 30,
+progress_caption = pyglet.text.Label('Session Progress', font_name=UI_FONT, font_size=11, weight="bold", x=BAR_X,
+                                     y=BAR_Y + 30, color=MUTED)
+progress_time = pyglet.text.Label('', font_name=UI_FONT, font_size=11, weight="bold", x=BAR_X + BAR_W, y=BAR_Y + 30,
                                   anchor_x='right', color=MUTED)
 progress_track = pyglet.shapes.Rectangle(BAR_X, BAR_Y, BAR_W, BAR_H, color=BOX_FILL)
 progress_fill = pyglet.shapes.Rectangle(BAR_X, BAR_Y, 1, BAR_H, color=MAGENTA)
 live_footer = pyglet.text.Label('Read-only view. The patient plays with the arrow keys / finger pad.',
-                                font_size=11, weight="bold", x=640, y=44, anchor_x='center',
+                                font_name=UI_FONT, font_size=11, weight="bold", x=640, y=44, anchor_x='center',
                                 anchor_y='center', color=MUTED)
 
 # Patient Window
 patient_window.switch_to()
 WAITING_TEXT = 'Waiting for Doctor...'
 CALIBRATING_TEXT = "Calibrating finger pad - please don't touch the pads"
-patient_label = pyglet.text.Label(WAITING_TEXT,
+patient_label = pyglet.text.Label(WAITING_TEXT, font_name=UI_FONT,
                                font_size=18, x=640, y=360, anchor_x='center')
 
 # cache of last-shown text so we labels is only changed when something act changes

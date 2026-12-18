@@ -19,12 +19,8 @@ The system uses a synchronized two-window architecture:
 - Python 3.10+ (tested on Python 3.13)
 - (Optional) ESP32 development board running the capacitive touch finger pad firmware
 
-### 1. Font Installation (Important)
-GatorSight uses the custom retro font **Pixelify Sans**. To ensure all UI labels, stats, and retro counters align properly:
-1. Navigate to [`src/assets/fonts/`](file:///c:/Users/yarra/OneDrive/Documents/UF/Year4/2026_Fall/CEN4907C/gator-sight/src/assets/fonts/).
-2. Open `PixelifySans-VariableFont_wght.ttf`.
-3. Click **Install** in the OS font viewer.
-*(If not installed, Pyglet falls back to system fonts, which may slightly alter label spacing).*
+### 1. Bundled Fonts (Automatic)
+GatorSight bundles **Chakra Petch** (for arcade/DDR display headers, timers, and callouts) and **Atkinson Hyperlegible** (for clinical telemetry, descriptions, and general UI legibility) in [`src/assets/fonts/`](file:///c:/Users/yarra/OneDrive/Documents/UF/Year4/2026_Fall/CEN4907C/gator-sight/src/assets/fonts/). They are automatically registered at startup via `src/ui/fonts.py` (`pyglet.font.add_file`), so no manual OS font installation is required.
 
 ### 2. Environment Setup
 1. Clone the repository and navigate to the project root:
@@ -161,17 +157,14 @@ GatorSight is architected into three primary software tiers connected to an exte
 1. **Independent Window Closure Exception:**
    - *Description:* Closing one window directly using the operating system's title bar close button (`X`) can cause an unhandled exception or leave the other window / background serial poller orphaned.
    - *Workaround / Mitigation:* Exit the application cleanly using the `Esc` key on the Doctor Dashboard.
-2. **Missing Font Spacing Variance:**
-   - *Description:* If `Pixelify Sans` is not manually installed onto the host operating system, Pyglet falls back to the default system font. Because glyph bounding boxes differ, numerical text within stat cards can appear slightly misaligned.
-   - *Workaround / Mitigation:* Install `PixelifySans-VariableFont_wght.ttf` from `src/assets/fonts/` prior to launch.
-3. **Multi-Port Serial Collision:**
+2. **Multi-Port Serial Collision:**
    - *Description:* `input_manager.py` scans known USB Vendor IDs (CP210x, CH340, FTDI, Espressif) and connects to the first matching device found. If multiple matching microcontrollers or serial adapters are connected to the PC, it may connect to the wrong port.
    - *Workaround / Mitigation:* Set the `SERIAL_PORT` variable manually in `src/engine/input_manager.py` (e.g., `SERIAL_PORT = "COM3"`) if multiple serial boards are attached.
-4. **Single Patient Profile Context:**
+3. **Single Patient Profile Context:**
    - *Description:* All session histories in `data/sessions.json` currently save under a unified global log; multi-patient profile selection, search, and historical trend comparison graphing are not yet implemented.
    - *Workaround / Mitigation:* Clinical session records are archived individually in `data/sessions/` with unique ISO timestamps and IDs for manual review.
-5. **Column-Restricted Vertical Pursuits Pathing:**
+4. **Column-Restricted Vertical Pursuits Pathing:**
    - *Description:* Pursuits mode targets currently fall vertically down 6 discrete columns rather than following continuous diagonal, circular, or sinusoidal trajectories.
    - *Workaround / Mitigation:* Multi-axial and curved pursuit pathing is planned for future iterations.
-6. **Wired-Only ESP32 Interface:**
+5. **Wired-Only ESP32 Interface:**
    - *Description:* `input_manager.py` currently supports wired USB UART serial communication only; wireless BLE fingerpad/floorpad communication is not yet integrated.

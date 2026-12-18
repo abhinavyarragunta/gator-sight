@@ -3,14 +3,14 @@ from pyglet.window import key
 import random
 import math
 from src.ui.displays import GameState, doctor_window, patient_window
+from src.ui.fonts import DISPLAY_FONT, UI_FONT
 from src.ui import config_screen
 from src.engine.arrows import load_arrow_images
 from src.engine import input_manager
 from src.storage import session_store
 
 
-# ---------- Aesthetics ---------- NOTEEE 10/28: make sure to add install font on READ.ME
-FONT = "Pixelify Sans"          # install this font on the PC; can be found under "/src/assets/fonts/Pixelify Sans.ttf" and click install!
+# ---------- Aesthetics ----------
 NAVY = (0, 0, 52)
 PURPLE = (118, 10, 122)
 CARD_FILL = (6, 6, 60)
@@ -72,15 +72,16 @@ FLASH_TIME = 0.28                 # how long a square flashes green / red after 
 
 
 # ---------- Labels ----------
-timer_label = pyglet.text.Label('1:00', font_name=FONT, font_size=32, x=1232, y=674,
+timer_label = pyglet.text.Label('1:00', font_name=DISPLAY_FONT, font_size=32, weight="bold", x=1232, y=674,
                                 anchor_x='right', anchor_y='top', color=WHITE)
-hint_label = pyglet.text.Label('Press Esc to end the session', font_size=11, weight="bold", x=1232, y=614,
-                               anchor_x='right', anchor_y='top', color=MUTED)
+hint_label = pyglet.text.Label('Press Esc to end the session', font_name=UI_FONT, font_size=11, weight="bold",
+                               x=1232, y=614, anchor_x='right', anchor_y='top', color=MUTED)
 # short patient-facing word ("NICE!"). feedback_label below is kept ONLY as the
 # long text the doctor dashboard reads (it starts with HIT / MISS), it is not drawn on the patient screen.
-callout_label = pyglet.text.Label('NICE!', font_name=FONT, font_size=20, x=CALLOUT_X, y=CALLOUT_Y,
-                                  anchor_x='center', anchor_y='center', color=WHITE)
-feedback_label = pyglet.text.Label('', font_size=15, weight="bold", x=640, y=34, anchor_x='center', anchor_y='center')
+callout_label = pyglet.text.Label('NICE!', font_name=DISPLAY_FONT, font_size=20, weight="bold", x=CALLOUT_X,
+                                  y=CALLOUT_Y, anchor_x='center', anchor_y='center', color=WHITE)
+feedback_label = pyglet.text.Label('', font_name=UI_FONT, font_size=15, weight="bold", x=640, y=34,
+                                   anchor_x='center', anchor_y='center')
 reaction_times = []
 
 # ---------- Game state ----------
@@ -413,7 +414,7 @@ def handle_patient_input(symbol):
             feedback_label.text = (f"HIT! {key.symbol_string(symbol)} in {int(a['since'] * 1000)} ms "
                                    f"(+{points_earned})")
             flash_square_at(a, GOOD)
-            show_callout("NICE!", WHITE)
+            show_callout("NICE!", GOOD)
             if current_level() > level_before:
                 show_callout(f"LEVEL {current_level()}!", (*MAGENTA, 255))
                 # the pair moved inward, so re-plan the next arrow to match

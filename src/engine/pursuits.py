@@ -3,11 +3,12 @@ import pyglet
 from pyglet.window import key
 import random
 from src.ui.displays import GameState, doctor_window, patient_window
+from src.ui.fonts import DISPLAY_FONT, UI_FONT
 from src.ui import config_screen
 from src.engine import input_manager
 from src.storage import session_store
 # Pursuits shares the look of the saccades file (colors, gradient style, boxes, white arrows)
-from src.engine.saccades import (FONT, NAVY, PURPLE, CARD_FILL, BORDER, MAGENTA, BOX_FILL, WHITE, MUTED,
+from src.engine.saccades import (NAVY, PURPLE, CARD_FILL, BORDER, MAGENTA, BOX_FILL, WHITE, MUTED,
                                  GOOD, BAD, BOX_ACTIVE_FILL, NUM_COLUMNS, COLUMN_X, ARROW_IMAGES,
                                  LaneBox, STYLE_IDLE, STYLE_ACTIVE, STYLE_PENDING, style_for_flash,
                                  CALLOUT_TIME, CALLOUT_FADE, FLASH_TIME)
@@ -56,11 +57,15 @@ CALLOUT_X, CALLOUT_Y = 640, 400
 FEEDBACK_SIZE = 15
 
 # ---------- Labels ----------
-timer_label = pyglet.text.Label('1:00', font_name=FONT, font_size=32, x=1232, y=674, anchor_x='right', anchor_y='top', color=WHITE)
-hint_label = pyglet.text.Label('Press Esc to end the session', font_size=11, weight="bold", x=1232, y=614, anchor_x='right', anchor_y='top', color=MUTED)
-callout_label = pyglet.text.Label('NICE!', font_name=FONT, font_size=20, x=CALLOUT_X, y=CALLOUT_Y, anchor_x='center', anchor_y='center', color=WHITE)
+timer_label = pyglet.text.Label('1:00', font_name=DISPLAY_FONT, font_size=32, weight="bold", x=1232, y=674,
+                                anchor_x='right', anchor_y='top', color=WHITE)
+hint_label = pyglet.text.Label('Press Esc to end the session', font_name=UI_FONT, font_size=11, weight="bold",
+                               x=1232, y=614, anchor_x='right', anchor_y='top', color=MUTED)
+callout_label = pyglet.text.Label('NICE!', font_name=DISPLAY_FONT, font_size=20, weight="bold", x=CALLOUT_X,
+                                  y=CALLOUT_Y, anchor_x='center', anchor_y='center', color=WHITE)
 # long text the doctor dashboard reads (starts with HIT / MISS); not drawn on the patient screen
-feedback_label = pyglet.text.Label('', font_size=FEEDBACK_SIZE, weight="bold", x=640, y=34, anchor_x='center', anchor_y='center')
+feedback_label = pyglet.text.Label('', font_name=UI_FONT, font_size=FEEDBACK_SIZE, weight="bold", x=640, y=34,
+                                   anchor_x='center', anchor_y='center')
 
 # ---------- Game state ----------
 score = 0
@@ -284,7 +289,7 @@ def handle_patient_input(symbol):
 
             set_feedback(f"HIT! Perfect {key.symbol_string(symbol)}! (+{points_earned})", True)
             flash_box(current_col, GOOD)
-            show_callout("NICE!", WHITE)
+            show_callout("NICE!", GOOD)
             if current_level() > level_before:
                 show_callout(f"LEVEL {current_level()}!", (*MAGENTA, 255))
             spawn_arrow()
